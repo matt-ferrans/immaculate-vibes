@@ -6,13 +6,13 @@
 // when a file is hard to test; requiring a tracked comment keeps the
 // reason in the diff for future reviewers.
 //
-// Lifted from Anser-Portal's scripts/dev/check-coverage-exclude-diff.ts.
-// Logic unchanged; the config path, base/head refs, and TODO pattern are
-// config (defaulting to Anser's values + env BASE_REF/HEAD_REF).
+// The config path, base/head refs, and TODO pattern are config (env
+// BASE_REF/HEAD_REF override the refs).
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { baseRefName } from "./git-base.mjs";
 
 export const COVERAGE_EXCLUDE_DEFAULTS = {
   // Config file whose coverage.exclude block we diff.
@@ -67,8 +67,7 @@ function entries(lines, todoMarker) {
  */
 export function runCoverageExclude({ root, config = {} }) {
   const configPath = config.configPath ?? COVERAGE_EXCLUDE_DEFAULTS.configPath;
-  const baseRef =
-    process.env.BASE_REF ?? config.baseRef ?? COVERAGE_EXCLUDE_DEFAULTS.baseRef;
+  const baseRef = baseRefName({ baseRef: config.baseRef ?? COVERAGE_EXCLUDE_DEFAULTS.baseRef });
   const todoMarker = config.todoMarker ?? COVERAGE_EXCLUDE_DEFAULTS.todoMarker;
 
   const headFull = join(root, configPath);
@@ -77,7 +76,9 @@ export function runCoverageExclude({ root, config = {} }) {
   }
   const head = readFileSync(headFull, "utf8");
 
-  const base = git(["show", `${baseRef}:${configPath}`], root);
+  // `./path` resolves against the project root, not the repo top level, so a
+  // project in a monorepo subdirectory is checked too.
+  const base = git(["show", `${baseRef}:./${configPath}`], root);
   if (base === null) {
     // Base ref not reachable (common in shallow local clones). Skip rather
     // than fail — CI fetches the base; this gate is a diff gate, not a

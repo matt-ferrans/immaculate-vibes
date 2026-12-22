@@ -6,9 +6,11 @@
 // read. `check` mode fails if the committed mirror is stale; `sync` mode
 // rewrites it.
 //
-// Lifted from Anser-Portal's scripts/sync-changelog.ts. Parsing/rendering
-// logic is unchanged; the source path, output path, and category list are
-// config (defaulting to Anser's values).
+// The source path, output path, and category list are config.
+//
+// Dated sections are either `### YYYY-MM-DD` headers or the release headers
+// the `changesets` gate writes (`## [<version>] - YYYY-MM-DD`). Bullets are
+// `- **<Category>** — <text> (#<pr>)`.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -19,7 +21,14 @@ export const CHANGELOG_DEFAULTS = {
   categories: ["Feature", "Fix", "Security", "Infra", "Docs", "Internal"],
 };
 
-function parse(md, categories) {
+/**
+ * Parse a Keep-a-Changelog-style file into entries.
+ *
+ * @param {string} md
+ * @param {string[]} categories
+ * @returns {Array<{ date: string, category: string, pr: number|null, text: string }>}
+ */
+export function parseChangelog(md, categories) {
   const isCategory = (v) => categories.includes(v);
   const lines = md.split("\n");
   const entries = [];
@@ -51,6 +60,14 @@ function parse(md, categories) {
     if (/^## \[Unreleased\]/.test(line)) {
       flush();
       date = "Unreleased";
+      continue;
+    }
+    // A release section written by `iv-gate changesets --release`:
+    // `## [v1.2.0] - 2026-01-31` (a hyphen, en dash or em dash).
+    const release = line.match(/^## \[[^\]]+\]\s*[-–—]\s*(\d{4}-\d{2}-\d{2})\s*$/);
+    if (release) {
+      flush();
+      date = release[1];
       continue;
     }
     if (/^#{2,3} /.test(line)) {
@@ -120,7 +137,7 @@ export function runChangelog({ root, config = {}, sync = false }) {
   const categories = config.categories ?? CHANGELOG_DEFAULTS.categories;
 
   const md = readFileSync(sourcePath, "utf8");
-  const entries = parse(md, categories);
+  const entries = parseChangelog(md, categories);
   if (entries.length === 0) {
     throw new Error("[changelog] parsed zero entries — CHANGELOG.md format changed?");
   }

@@ -7,8 +7,9 @@
 // → "Critical User Journey e2e".
 //
 // Heuristic: each `test(...)` block in e2e/ must contain at least one
-// assertion that is NOT `expect(headingLocator).toBeVisible()`. A
-// heading-only spec is the failure mode this catches.
+// assertion that is NOT a heading visibility check (`toBeVisible`,
+// `toBeAttached`, `toBeInViewport`). Asserting a heading's text counts as
+// behavior. A heading-only spec is the failure mode this catches.
 
 const TEST_BLOCK_NAMES = new Set(["test", "it"]);
 // Playwright runnable test-case variants. test.describe / beforeEach / step /
@@ -29,6 +30,23 @@ function calleeName(callee) {
     return callee.object.name;
   }
   return null;
+}
+
+// Matchers that only prove the element rendered. A heading text or count
+// assertion is behavioral; a heading visibility assertion is not.
+const VISIBILITY_MATCHERS = new Set(["toBeVisible", "toBeAttached", "toBeInViewport"]);
+
+// True when `expect(...)` is followed by a visibility matcher (through `.not`).
+function isVisibilityMatcher(expectCall) {
+  let current = expectCall;
+  let parent = current.parent;
+  while (parent && parent.type === "MemberExpression" && parent.object === current) {
+    const name = parent.property.type === "Identifier" ? parent.property.name : null;
+    if (name !== "not") return VISIBILITY_MATCHERS.has(name);
+    current = parent;
+    parent = current.parent;
+  }
+  return false;
 }
 
 // `expect(page.getByRole("heading", ...))` or `expect(page.locator("h1"))`
@@ -106,7 +124,7 @@ export default {
         }
         if (node.callee.type === "Identifier" && node.callee.name === "expect") {
           frame.expectCount += 1;
-          if (!isHeadingLocator(node.arguments[0])) {
+          if (!isHeadingLocator(node.arguments[0]) || !isVisibilityMatcher(node)) {
             frame.behavioralExpectCount += 1;
           }
         }

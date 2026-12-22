@@ -14,8 +14,7 @@
 //                   "github:var", "manual"
 //
 // These are declarations only — nothing here performs I/O or provisioning.
-// The variable surface mirrors a typical Next.js + Postgres app (modeled on
-// Anser-Portal's .env.example).
+// The variable surface mirrors a typical Next.js + Postgres app.
 
 export const PROVIDERS = {
   secrets: {

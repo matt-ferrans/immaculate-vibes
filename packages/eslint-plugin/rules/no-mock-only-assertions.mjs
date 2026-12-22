@@ -33,13 +33,14 @@ function isMockExpression(node) {
     return true;
   }
   // vi.mocked(x) wrapper: vi.mocked(...).toHaveBeenCalled — caught above
-  // mock.calls / mock.results member access — caught via parent expression
-  if (
-    node.type === "MemberExpression" &&
-    node.object.type === "Identifier" &&
-    MOCK_MEMBER_RE.test(node.object.name)
-  ) {
-    return true;
+  // Member access on a mock: `fooMock.mock.calls`, `fn.mock.results[0]`,
+  // `sendMock.calls`. A `.mock` property marks a mock function's record;
+  // otherwise walk down to the object being read.
+  if (node.type === "MemberExpression") {
+    if (!node.computed && node.property.type === "Identifier" && node.property.name === "mock") {
+      return true;
+    }
+    return isMockExpression(node.object);
   }
   return false;
 }

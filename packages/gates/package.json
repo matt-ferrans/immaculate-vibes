@@ -2,7 +2,7 @@
   "name": "@iv/gates",
   "version": "0.0.0",
   "private": true,
-  "description": "Immaculate Vibes CI/quality gates, behind a single `iv-gate` CLI (incubating; extracted from Anser-Portal's scripts/dev).",
+  "description": "Immaculate Vibes quality gates and the tiered gate runner behind a single `iv-gate` CLI.",
   "type": "module",
   "bin": {
     "iv-gate": "bin/iv-gate.mjs"
@@ -15,6 +15,21 @@
     "./coverage-exclude": "./lib/coverage-exclude.mjs",
     "./banned-patterns": "./lib/banned-patterns.mjs",
     "./coderabbit-evaluate": "./lib/coderabbit-evaluate.mjs",
+    "./agent-context-size": "./lib/agent-context-size.mjs",
+    "./permissions-sync": "./lib/permissions-sync.mjs",
+    "./lockfile": "./lib/lockfile.mjs",
+    "./new-dependencies": "./lib/new-dependencies.mjs",
+    "./spelling": "./lib/spelling.mjs",
+    "./coverage-floors": "./lib/coverage-floors.mjs",
+    "./mutation-floors": "./lib/mutation-floors.mjs",
+    "./floor-ratchet": "./lib/floor-ratchet.mjs",
+    "./new-file-has-test": "./lib/new-file-has-test.mjs",
+    "./assertion-density": "./lib/assertion-density.mjs",
+    "./changesets": "./lib/changesets.mjs",
+    "./tiers": "./lib/tiers.mjs",
+    "./heavy-pass": "./lib/heavy-pass.mjs",
+    "./git-base": "./lib/git-base.mjs",
+    "./glob": "./lib/glob.mjs",
     "./config": "./lib/config.mjs"
   },
   "files": [

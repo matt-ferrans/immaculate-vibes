@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # PDF/render e2e gate — builds the real deploy image, boots it, and asserts
-# the render endpoint returns real output. Adapted from Anser-Portal's
-# scripts/dev/e2e-pdf-like-railway.sh.
+# the render endpoint returns real output.
 #
 # This is a STUB: fill in the TODOs for your app. It deliberately fails loudly
 # if they're unset rather than testing the wrong thing.

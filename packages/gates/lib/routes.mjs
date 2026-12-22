@@ -5,12 +5,11 @@
 // coverage, a11y scans, Lighthouse URLs, etc.). `check` mode fails if the
 // committed manifest is stale; `sync` mode rewrites it.
 //
-// Lifted from Anser-Portal's scripts/sync-routes-manifest.ts. The
-// route-derivation logic (walk dir → page files → route patterns, minus an
-// exclude set) is unchanged. Because manifest *shape* is app-specific
-// (Anser's carries bespoke auth-classification helpers), the rendered file
-// body is supplied by a `render` function via config; a minimal default is
-// provided so the gate is usable out of the box.
+// Route derivation walks the app dir for page files and maps them to route
+// patterns, minus an exclude set. Because manifest *shape* is app-specific
+// (an app may want auth classification or other metadata per route), the
+// rendered file body is supplied by a `render` function via config; a
+// minimal default is provided so the gate is usable out of the box.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";

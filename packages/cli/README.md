@@ -1,6 +1,6 @@
 # immaculate-vibes (CLI)
 
-The Immaculate Vibes **scaffolder + maintainer**. **Incubating.**
+The Immaculate Vibes **scaffolder + maintainer**. **Pre-1.0.**
 
 ```bash
 immaculate-vibes init    [--dry-run] [--force] [--tier core,recommended]
@@ -18,13 +18,21 @@ re-emits drifted templates after an `@iv/*` update.
 
 | File | Tier | What it is |
 | --- | --- | --- |
-| `iv.config.mjs` | core | Project config. Every gate reads its slice; omitted keys fall back to the gate's default. Generated minimal (everything commented). |
-| `.pre-commit-config.yaml` | recommended | Hooks that call `npx iv-gate <name>` (doc-paths, prompt-injection, banned-patterns, changelog). |
-| `.github/workflows/iv-ci.yml` | recommended | CI workflow running the iv-gate checks on PRs + pushes. |
+| `iv.config.mjs` | core | Project config. Every gate and hook reads its slice; omitted keys fall back to defaults. Generated minimal (everything commented). |
+| `.pre-commit-config.yaml` | recommended | Pre-commit gates plus the pre-push `iv-gate run fast`, fail-closed (`npx --no-install`). |
+| `.github/workflows/iv-ci.yml` | recommended | Optional CI running the fast tier (heavy tier commented). |
 | `.github/dependabot.yml` | recommended | Weekly npm + monthly actions bumps (keeps `@iv/*` patched). |
-| `.claude/settings.json` | recommended | Agent permission set — the push-scope/force-push/no-verify denies, an ask-list, and a `claude/*`-only push allow. |
-| `AGENTS.md` | recommended | Agent context skeleton with the house "Voice & working style" section and guardrail pointers. |
+| `.claude/settings.json` | recommended | Allow/ask/deny permission set and every `@iv/agent-hooks` hook wired to its event. |
+| `docs/agent-permissions.settings.json` | recommended | The reviewed mirror of the settings; `iv-gate permissions-sync` keeps the two equal. |
+| `.claude/agents/review-triage.md` | recommended | Restricted triage subagent (Read, Grep, Glob, Edit, Write only). |
+| `.claude/commands/*.md` | recommended | `/review`, `/review-panel`, the single-lens reviews, `/screenshot-verify`, `/backlog-burndown`, `/merge-train`, `/release`. |
+| `AGENTS.md` (+ `CLAUDE.md` symlink) | recommended | The always-on agent core with a read-on-demand table into `docs/`. An existing `CLAUDE.md` is never replaced. |
+| `docs/*.md` | recommended | Gate, testing obligations, PR workflow, review rubric and taxonomy, permissions, prompt injection, project tracking, multi-agent, decisions, and a docs map. |
+| `scripts/worktree-bootstrap.sh`, `scripts/web-setup.sh` | recommended | One-step worktree setup; idempotent cloud-session setup (never exits non-zero). |
 | `.github/CODEOWNERS` | optional | Auto-request review on IV-managed + sensitive paths (opt-in via `--tier`). |
+
+Markers go after YAML frontmatter and after a shebang, so commands, agents
+and scripts stay valid.
 
 ## Safety model
 

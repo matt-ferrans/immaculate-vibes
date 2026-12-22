@@ -2,7 +2,7 @@
   "name": "@iv/eslint-config",
   "version": "0.0.0",
   "private": true,
-  "description": "Immaculate Vibes shareable flat ESLint config (incubating; extracted from Anser-Portal).",
+  "description": "Immaculate Vibes shareable flat ESLint config: a11y, security, complexity caps and the @iv/eslint-plugin rules.",
   "type": "module",
   "exports": {
     ".": "./index.mjs"
@@ -11,14 +11,20 @@
     "index.mjs"
   ],
   "dependencies": {
-    "@iv/eslint-plugin": "git+https://github.com/matt-ferrans/immaculate-vibes.git#main:packages/eslint-plugin"
+    "@iv/eslint-plugin": "0.0.0"
   },
   "peerDependencies": {
     "eslint": ">=9",
     "eslint-config-prettier": "*",
     "eslint-plugin-no-only-tests": "*",
     "eslint-plugin-security": "*",
-    "eslint-plugin-sonarjs": "*"
+    "eslint-plugin-sonarjs": "*",
+    "eslint-plugin-jsx-a11y": "*"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "eslint-plugin-jsx-a11y": {
+      "optional": true
+    }
+  }
 }

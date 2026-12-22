@@ -22,7 +22,8 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { MANIFEST_PATH, TEMPLATES, sha256, stampedContent } from "./init.mjs";
+import { MANIFEST_PATH, TEMPLATES, sha256, stampedContent, writeManaged } from "./init.mjs";
+import { recipeEntries } from "./add.mjs";
 
 function loadManifest(root) {
   const p = join(root, MANIFEST_PATH);
@@ -40,6 +41,14 @@ function onDiskHash(root, dest) {
   return sha256(readFileSync(p, "utf8"));
 }
 
+/** init's templates plus every recipe file the manifest records. */
+function managedEntries(manifest) {
+  return [
+    ...TEMPLATES.map((t) => ({ ...t, render: (version) => stampedContent(t, version) })),
+    ...recipeEntries(manifest),
+  ];
+}
+
 /**
  * Classify every managed/managed-eligible file. Pure: no writes.
  *
@@ -53,10 +62,10 @@ export function diagnose({ root, version }) {
   const recordedFiles = manifest?.files ?? {};
   const files = [];
 
-  for (const entry of TEMPLATES) {
+  for (const entry of managedEntries(manifest)) {
     const recorded = recordedFiles[entry.dest]?.sha256 ?? null;
     const onDisk = onDiskHash(root, entry.dest);
-    const expected = sha256(stampedContent(entry, version));
+    const expected = sha256(entry.render(version));
 
     let status;
     if (recorded === null) {
@@ -95,11 +104,12 @@ export function diagnose({ root, version }) {
 export function sync({ root, version, force = false, dryRun = false }) {
   const { manifestPresent, files } = diagnose({ root, version });
   const manifest = loadManifest(root) ?? { version, generatedAt: null, files: {} };
+  const entries = managedEntries(manifest);
   const actions = [];
   let touched = false;
 
   for (const f of files) {
-    const entry = TEMPLATES.find((t) => t.dest === f.dest);
+    const entry = entries.find((t) => t.dest === f.dest);
     const rewrite = f.status === "outdated" || f.status === "missing";
     const forceRewrite = force && f.status === "locally-modified";
 
@@ -109,11 +119,10 @@ export function sync({ root, version, force = false, dryRun = false }) {
       continue;
     }
 
-    const content = stampedContent(entry, version);
+    const content = entry.render(version);
     if (!dryRun) {
       const p = join(root, f.dest);
-      mkdirSync(dirname(p), { recursive: true });
-      writeFileSync(p, content);
+      writeManaged(p, content, entry.mode);
       manifest.files[f.dest] = { tier: entry.tier, sha256: sha256(content), version };
       touched = true;
     }

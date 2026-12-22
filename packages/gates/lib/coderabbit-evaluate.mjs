@@ -5,10 +5,8 @@
 // Inputs: the shapes of the GitHub REST/GraphQL responses we care about.
 // Output: a Verdict the CLI renders into stdout + an exit code.
 //
-// Lifted verbatim (logic-wise) from Anser-Portal's
-// scripts/dev/coderabbit-gate-evaluate.ts. The GitHub-fetching wrapper
-// (coderabbit-gate.ts) that calls `gh api` and feeds this evaluator is a
-// later slice — it's the non-portable, network-bound half.
+// The GitHub-fetching wrapper that calls `gh api` and feeds this evaluator
+// is a later slice — it's the non-portable, network-bound half.
 //
 // The gate enforces two things:
 //   1. Every actionable CodeRabbit inline comment is resolved-as-thread
@@ -16,6 +14,12 @@
 //   2. The "fresh-agent" rule: a CodeRabbit finding must not be addressed
 //      by the same Claude session (identified by a commit-message session
 //      trailer) that wrote the reviewed code.
+
+/** True for CodeRabbit or any other bot / GitHub App account. */
+function isBot(user) {
+  const login = (user?.login ?? "").toLowerCase();
+  return isCoderabbit(login) || user?.type === "Bot" || login.endsWith("[bot]");
+}
 
 export const SESSION_TRAILER = /https:\/\/claude\.ai\/code\/(session_[A-Za-z0-9]+)/g;
 export const SKIP_MARKER = "[skip coderabbit-gate]";
@@ -84,7 +88,8 @@ export function evaluate({ title, inlineComments, reviews, issueComments, thread
     if (thread?.isResolved) continue;
     if (thread?.isOutdated) continue; // diff moved on; treat as satisfied
     const replies = repliesByParent.get(c.id) ?? [];
-    if (replies.find((r) => !isCoderabbit(r.user?.login))) continue;
+    // Only a human reply addresses a finding; another bot's reply does not.
+    if (replies.find((r) => !isBot(r.user))) continue;
     unresolved.push({ path: c.path, line: c.line ?? c.original_line, url: c.html_url });
   }
 

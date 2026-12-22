@@ -1,12 +1,9 @@
 // IV gate: banned-patterns.
 //
-// Surfaces the "silent compromise" anti-patterns the Anser-Portal house
-// rules forbid — the ones that don't show up in eslint or jscpd. This is
-// the pure, dependency-free core of Anser's smell system (the rest of
-// which shells out to jscpd/knip/eslint and lands in a later phase).
-//
-// Lifted from Anser-Portal's scripts/dev/smell/banned-patterns.ts. The
-// detection logic is unchanged; the source globs are config.
+// Surfaces the "silent compromise" anti-patterns the house rules forbid —
+// the ones that don't show up in eslint or jscpd. This is the pure,
+// dependency-free core of the smell system (the rest of which shells out
+// to jscpd/knip/eslint). The source globs are config.
 //
 // Categories matched:
 //   1. Empty catch blocks (code only)
@@ -28,14 +25,16 @@ export const BANNED_PATTERNS_DEFAULTS = {
   sourceGlobs: ["src"],
 };
 
+// Matched against the whole comment-stripped file, so a catch block split
+// across lines is caught too. The error binding is optional (`catch {}`).
 const CODE_PATTERNS = [
   {
-    regex: /catch\s*\([^)]*\)\s*\{\s*\}/,
+    regex: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/g,
     detail: "empty catch block swallows errors",
     weight: 4,
   },
   {
-    regex: /catch\s*\([^)]*\)\s*\{\s*return\s*(\[\]|null|undefined|""|''|\{\})\s*;?\s*\}/,
+    regex: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*return\s*(\[\]|null|undefined|""|''|\{\})\s*;?\s*\}/g,
     detail: "catch returns empty value, silently dropping the error",
     weight: 4,
   },
@@ -63,12 +62,9 @@ function stripLineComment(line) {
 function listSourceFiles(root, sourceGlobs) {
   // `:(glob)` pathspec magic so `**` matches zero-or-more directories —
   // i.e. files directly under a source root (src/foo.ts) are included, not
-  // just nested ones (src/lib/foo.ts). Anser's original scanner used a
-  // bare `src/**/*.ts` glob, which silently skips top-level files; that
-  // worked only because Anser keeps no .ts at src/ root. A reusable gate
-  // must not have that blind spot, so this is a deliberate, strictly-more
-  // -inclusive deviation from the verbatim lift. Result on Anser is
-  // unchanged (still 0 findings).
+  // just nested ones (src/lib/foo.ts). A bare `src/**/*.ts` glob silently
+  // skips top-level files, and a reusable gate must not have that blind
+  // spot.
   const args = [
     "ls-files",
     ...sourceGlobs.flatMap((g) => [`:(glob)${g}/**/*.ts`, `:(glob)${g}/**/*.tsx`]),
@@ -113,7 +109,21 @@ export function runBannedPatterns({ root, config = {} }) {
       console.warn(`[banned-patterns] failed to read ${rel}; skipping:`, err);
       continue;
     }
-    content.split("\n").forEach((line, idx) => {
+    const lines = content.split("\n");
+    // Comment lines blank out (keeping line numbers) before the catch scan.
+    const code = lines
+      .map((line) => (isCommentLine(line.trimStart()) ? "" : stripLineComment(line)))
+      .join("\n");
+    const flagged = new Set();
+    for (const p of CODE_PATTERNS) {
+      for (const m of code.matchAll(p.regex)) {
+        const line = code.slice(0, m.index).split("\n").length;
+        if (flagged.has(line)) continue;
+        flagged.add(line);
+        findings.push({ file: rel, line, detail: p.detail, weight: p.weight });
+      }
+    }
+    lines.forEach((line, idx) => {
       const push = (detail, weight) =>
         findings.push({ file: rel, line: idx + 1, detail, weight });
 
@@ -128,12 +138,7 @@ export function runBannedPatterns({ root, config = {} }) {
       if (isCommentLine(line.trimStart())) return;
       const code = stripLineComment(line);
 
-      for (const p of CODE_PATTERNS) {
-        if (p.regex.test(code)) {
-          push(p.detail, p.weight);
-          return;
-        }
-      }
+      if (flagged.has(idx + 1)) return;
 
       if (NAME_CONTEXT_RE.test(code) && SENTINEL_VALUE_RE.test(code)) {
         push("sentinel placeholder string — house rules forbid these for required fields", 2);
