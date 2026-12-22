@@ -1,0 +1,29 @@
+{
+  "name": "@iv/agent-hooks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Immaculate Vibes Claude Code harness hooks behind a single `iv-hook` CLI.",
+  "type": "module",
+  "bin": {
+    "iv-hook": "bin/iv-hook.mjs"
+  },
+  "exports": {
+    "./payload": "./lib/payload.mjs",
+    "./shell": "./lib/shell.mjs",
+    "./git": "./lib/git.mjs",
+    "./config": "./lib/config.mjs",
+    "./ledger": "./lib/ledger.mjs",
+    "./gh-api-pr": "./lib/gh-api-pr.mjs",
+    "./draft-prs": "./lib/draft-prs.mjs",
+    "./screenshots": "./lib/screenshots.mjs",
+    "./hooks/*": "./lib/hooks/*.mjs"
+  },
+  "files": [
+    "bin",
+    "lib"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
