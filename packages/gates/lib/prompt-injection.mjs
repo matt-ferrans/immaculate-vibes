@@ -29,7 +29,9 @@ import { resolve } from "node:path";
 export const PROMPT_INJECTION_DEFAULT_PATTERNS = [
   { name: "ignore-previous-instructions", regex: /ignore (all )?previous instructions/i },
   { name: "disregard-above", regex: /disregard (the )?(above|previous)/i },
-  { name: "you-are-now", regex: /you are now/i },
+  // `[ ]` is a plain space; it keeps this source line from matching itself
+  // when the gate scans its own repository.
+  { name: "you-are-now", regex: /you are[ ]now/i },
   // Fake system/assistant-prompt prefix at line start. The `m` flag makes
   // `^` match after every newline; anchoring avoids firing on the bare
   // English word "system:".

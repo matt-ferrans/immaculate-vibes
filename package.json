@@ -6,7 +6,9 @@
   "type": "module",
   "workspaces": ["packages/*"],
   "scripts": {
-    "test": "node --test \"packages/*/test/**/*.test.mjs\""
+    "test": "node --test \"packages/*/test/**/*.test.mjs\"",
+    "gate": "node packages/gates/bin/iv-gate.mjs run fast",
+    "gate:heavy": "node packages/gates/bin/iv-gate.mjs run heavy"
   },
   "devDependencies": {
     "eslint": "^10.4.1",
