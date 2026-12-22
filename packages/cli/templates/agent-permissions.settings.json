@@ -1,0 +1,338 @@
+{
+  "$iv": "iv:managed — mirror of .claude/settings.json that agents may edit (they cannot edit .claude/). A human applies a change here to .claude/settings.json; the permissions check fails until `permissions` and `hooks` match.",
+  "permissions": {
+    "additionalDirectories": [
+      "../"
+    ],
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git blame:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git stash:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git ls-tree:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git describe:*)",
+      "Bash(git merge-base:*)",
+      "Bash(git worktree:*)",
+      "Bash(git fetch:*)",
+      "Bash(git pull:*)",
+      "Bash(git add:*)",
+      "Bash(git rm:*)",
+      "Bash(git mv:*)",
+      "Bash(git restore:*)",
+      "Bash(git apply:*)",
+      "Bash(git commit:*)",
+      "Bash(git merge:*)",
+      "Bash(git push:*)",
+      "Bash(git remote -v)",
+      "Bash(git remote get-url:*)",
+      "Bash(git config --get:*)",
+      "Bash(git config --list:*)",
+      "Bash(gh auth status:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr status:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue list:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(gh repo view:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(npx iv-gate:*)",
+      "Bash(npx iv-hook record-draft-hold:*)",
+      "Bash(bash scripts/*)",
+      "Bash(./scripts/*)",
+      "Bash(scripts/*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(echo:*)",
+      "Bash(printf:*)",
+      "Bash(cd:*)",
+      "Bash(date:*)",
+      "Bash(which:*)",
+      "Bash(file:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(wc:*)",
+      "Bash(diff:*)",
+      "Bash(stat:*)",
+      "Bash(du:*)",
+      "Bash(df:*)",
+      "Bash(realpath:*)",
+      "Bash(readlink:*)",
+      "Bash(basename:*)",
+      "Bash(dirname:*)",
+      "Bash(sed:*)",
+      "Bash(jq:*)",
+      "Bash(sort:*)",
+      "Bash(uniq:*)",
+      "Bash(cut:*)",
+      "Bash(tr:*)",
+      "Bash(paste:*)",
+      "Bash(comm:*)",
+      "Bash(nl:*)",
+      "Bash(seq:*)",
+      "Bash(tee:*)",
+      "Bash(mkdir:*)",
+      "Bash(touch:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(ln:*)",
+      "Bash(chmod:*)",
+      "Bash(mktemp:*)",
+      "Bash(ps:*)",
+      "Bash(pgrep:*)",
+      "Bash(kill:*)",
+      "Bash(lsof:*)",
+      "Bash(uname:*)",
+      "Bash(id:*)",
+      "Bash(whoami:*)",
+      "Bash(nproc:*)",
+      "Bash(pwd)",
+      "Bash(env)",
+      "Bash(docker compose:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker inspect:*)",
+      "Bash(docker images:*)",
+      "Edit(//tmp/claude-*/**)"
+    ],
+    "ask": [
+      "Bash(npm run release)",
+      "Bash(npm run release:*)",
+      "Bash(npm publish:*)",
+      "Bash(scripts/release/*)",
+      "Bash(./scripts/release/*)",
+      "Bash(*node scripts/release/*)",
+      "Bash(*bash scripts/release/*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr close:*)",
+      "Bash(gh release:*)",
+      "Bash(gh workflow run:*)",
+      "Bash(gh repo create:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(*--allow-prod*)",
+      "Bash(*IV_GATE_SKIP=*)",
+      "Bash(git commit -n *)",
+      "Bash(git remote add:*)",
+      "Bash(git remote set-url:*)",
+      "Bash(git push * v*)",
+      "Bash(git push *refs/tags*)",
+      "Bash(git push *http://*)",
+      "Bash(git push *https://*)",
+      "Bash(git push *git@*)",
+      "Bash(git push *ssh://*)",
+      "Edit(/.claude/**)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/scripts/hooks/**)",
+      "Edit(/iv.config.*)",
+      "Edit(/.mcp.json)"
+    ],
+    "deny": [
+      "Bash(git push *--force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d)",
+      "Bash(git push * -d *)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *--prune*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push *refs/heads/main*)",
+      "Bash(git push * master)",
+      "Bash(git push * master *)",
+      "Bash(git push *:master)",
+      "Bash(git push *:master *)",
+      "Bash(git push *refs/heads/master*)",
+      "Bash(git push * +*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git reset *--hard*)",
+      "Bash(git branch -d *)",
+      "Bash(git branch * -d *)",
+      "Bash(git branch * -d)",
+      "Bash(git branch -D *)",
+      "Bash(git branch * -D *)",
+      "Bash(git branch * -D)",
+      "Bash(git branch *--delete*)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(rm -rf .)",
+      "Bash(rm -rf .git)",
+      "Bash(rm -rf ..)",
+      "Bash(rm -rf ../*)",
+      "Bash(rm -rf ~/.claude)",
+      "Bash(rm -rf ~/.claude/*)",
+      "Bash(sed -i * scripts/hooks/*)",
+      "Bash(tee * scripts/hooks/*)",
+      "Bash(tee scripts/hooks/*)",
+      "Bash(sudo:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs session-start"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs auto-approve"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs block-branch-switch"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs ensure-staged-formatted"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs push-gate",
+            "timeout": 1200
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs ready-requires-heavy-gate"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*update_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs ready-requires-heavy-gate"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs screenshot-track"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-track"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-mark-ready"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs screenshot-track"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs screenshot-mark-reviewed"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*create_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-track"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*update_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-track"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-mark-ready"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs screenshot-review-gate"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-ready-gate"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/node_modules/@iv/agent-hooks/bin/iv-hook.mjs draft-pr-ready-gate"
+          }
+        ]
+      }
+    ]
+  }
+}

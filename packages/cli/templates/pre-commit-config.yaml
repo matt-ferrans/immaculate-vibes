@@ -38,10 +38,13 @@ repos:
         pass_filenames: false
         files: '\.(ts|tsx)$'
 
-      # Changelog mirror must be in sync (pre-push: it's a fuller check).
-      - id: iv-changelog
-        name: iv-gate changelog
-        entry: npx iv-gate changelog
+      # The per-push gate: every fast-tier check, cheapest first, cached on
+      # the tree. --no-install keeps it fail-closed: without node_modules the push
+      # is refused instead of fetching the gate from the registry.
+      - id: iv-gate-fast
+        name: iv-gate run fast
+        entry: npx --no-install iv-gate run fast
         language: system
         pass_filenames: false
+        always_run: true
         stages: [pre-push]

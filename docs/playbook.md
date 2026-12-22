@@ -649,3 +649,38 @@ Build the guardrails before the features, in this order. Each phase should leave
 - [ ] Changesets (`.changelog/`, `changelog:add`, `changelog:check`, `changelog:release`).
 - [ ] GitHub Issues labels (three types plus five), a Project with Status and Priority fields.
 - [ ] Preview deployments with a deterministic URL; cron contract with `runCronJob` and one schedule list.
+
+## Where IV implements each piece
+
+The sections above use generic script names (`npm run gate`, `changelog:add`)
+to describe the practice. In a repo that adopts IV, these are the concrete
+mechanisms. `immaculate-vibes init` stamps everything in the template column.
+
+| Practice | IV mechanism |
+| --- | --- |
+| Tiered gate, cache, heavy pass record | `iv-gate run fast\|heavy\|full` (`@iv/gates`); tiers and shell commands in `iv.config` |
+| Agent context budget, `CLAUDE.md` symlink | `iv-gate agent-context-size`; `init` creates the symlink |
+| Stale paths in docs | `iv-gate doc-paths` |
+| Prompt-injection tripwire | `iv-gate prompt-injection`; threat model in the stamped `docs/agent-prompt-injection.md` |
+| Silent compromises, unreferenced TODOs | `iv-gate banned-patterns` |
+| One spelling | `iv-gate spelling` (word families in `iv.config`) |
+| Supply chain | `iv-gate lockfile`, `iv-gate new-dependencies` |
+| Permissions mirror | `iv-gate permissions-sync`; stamped `docs/agent-permissions.settings.json` |
+| Floors only rise | `iv-gate coverage-floors`, `iv-gate mutation-floors`, `iv-gate coverage-exclude` |
+| New code has a test | `iv-gate new-file-has-test`, `iv-gate assertion-density` |
+| Changesets | `iv-gate changesets` (`--add`, `--release`); `iv-gate changelog` keeps the in-app mirror |
+| Route manifest | `iv-gate routes` and `immaculate-vibes add route-manifest` |
+| Test-quality, docs, security and a11y lint rules | `@iv/eslint-plugin` (`iv/*`), wired by `ivConfig()` in `@iv/eslint-config` |
+| Harness hooks | `iv-hook <name>` (`@iv/agent-hooks`), wired in the stamped `.claude/settings.json` |
+| Git hooks | stamped `.pre-commit-config.yaml` (pre-push runs the fast tier, fail-closed) |
+| Review command, lenses, triage agent | stamped `.claude/commands/` and `.claude/agents/review-triage.md`; rubric and taxonomy in `docs/` |
+| Multi-agent rules, backlog, tracking | stamped `AGENTS.md`, `docs/multi-agent.md`, `docs/project-tracking.md`, `/backlog-burndown`, `/merge-train`, `/release` |
+| Worktrees and cloud setup | stamped `scripts/worktree-bootstrap.sh`, `scripts/web-setup.sh`; `iv-hook session-start` |
+| Previews, PDF gate | `immaculate-vibes add railway-preview`, `immaculate-vibes add pdf-gate` |
+| Service onboarding | `immaculate-vibes setup` (plan-only) |
+
+Not packaged, because they are stack-specific: the database test harness, the
+real-session test helper, design tokens and the design-system check, the
+route-level a11y scan, the tenancy scope rule, `assertLocalDb()` and migration
+guards, the cron contract. The sections above describe each one to build in
+your project.

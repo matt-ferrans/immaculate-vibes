@@ -113,7 +113,7 @@ export function sync({ root, version, force = false, dryRun = false }) {
     if (!dryRun) {
       const p = join(root, f.dest);
       mkdirSync(dirname(p), { recursive: true });
-      writeFileSync(p, content);
+      writeFileSync(p, content, entry.mode ? { mode: entry.mode } : undefined);
       manifest.files[f.dest] = { tier: entry.tier, sha256: sha256(content), version };
       touched = true;
     }

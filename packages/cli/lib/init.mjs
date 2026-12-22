@@ -16,7 +16,7 @@
 //     disk through writeFile / the manifest.
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,6 +70,62 @@ export const TEMPLATES = [
     comment: "none",
   },
   { template: "AGENTS.md", dest: "AGENTS.md", tier: "recommended", comment: "html" },
+  {
+    template: "agent-permissions.settings.json",
+    dest: "docs/agent-permissions.settings.json",
+    tier: "recommended",
+    comment: "none",
+  },
+  {
+    template: "claude-agents/review-triage.md",
+    dest: ".claude/agents/review-triage.md",
+    tier: "recommended",
+    comment: "html",
+  },
+  ...[
+    "README",
+    "gate",
+    "testing-obligations",
+    "pr-workflow",
+    "review-rubric",
+    "review-taxonomy",
+    "agent-permissions",
+    "agent-prompt-injection",
+    "project-tracking",
+    "multi-agent",
+    "decisions",
+  ].map((name) => ({
+    template: `docs/${name}.md`,
+    dest: `docs/${name}.md`,
+    tier: "recommended",
+    comment: "html",
+  })),
+  ...[
+    "review",
+    "review-panel",
+    "hallucination-check",
+    "convention-drift",
+    "dead-weight",
+    "test-reality-check",
+    "scope-audit",
+    "human-reviewer",
+    "screenshot-verify",
+    "backlog-burndown",
+    "merge-train",
+    "release",
+  ].map((name) => ({
+    template: `claude-commands/${name}.md`,
+    dest: `.claude/commands/${name}.md`,
+    tier: "recommended",
+    comment: "html",
+  })),
+  ...["worktree-bootstrap", "web-setup"].map((name) => ({
+    template: `scripts/${name}.sh`,
+    dest: `scripts/${name}.sh`,
+    tier: "recommended",
+    comment: "hash",
+    mode: 0o755,
+  })),
 ];
 
 function markerLine(comment, version) {
@@ -103,7 +159,19 @@ function readTemplate(name) {
 export function stampedContent(entry, version) {
   const body = readTemplate(entry.template);
   const marker = markerLine(entry.comment, version);
-  return marker === null ? body : `${marker}\n${body}`;
+  if (marker === null) return body;
+  // YAML frontmatter (Claude Code commands and agents) must stay on line 1,
+  // so the marker goes directly after the closing `---`.
+  const frontmatter = body.match(/^---\n[\s\S]*?\n---\n/);
+  if (frontmatter) {
+    return `${frontmatter[0]}${marker}\n${body.slice(frontmatter[0].length)}`;
+  }
+  // A shebang must stay on line 1 too.
+  if (body.startsWith("#!")) {
+    const nl = body.indexOf("\n");
+    return `${body.slice(0, nl + 1)}${marker}\n${body.slice(nl + 1)}`;
+  }
+  return `${marker}\n${body}`;
 }
 
 function loadManifest(root) {
@@ -155,7 +223,7 @@ export function init({ root, version, force = false, dryRun = false, tiers }) {
     const content = stampedContent(entry, version);
     if (!dryRun) {
       mkdirSync(dirname(destPath), { recursive: true });
-      writeFileSync(destPath, content);
+      writeFileSync(destPath, content, entry.mode ? { mode: entry.mode } : undefined);
       manifest.files[entry.dest] = { tier: entry.tier, sha256: sha256(content), version };
       manifestTouched = true;
     }
@@ -164,6 +232,26 @@ export function init({ root, version, force = false, dryRun = false, tiers }) {
       action: exists ? "overwritten" : "created",
       tier: entry.tier,
     });
+  }
+
+  // CLAUDE.md is a symlink to AGENTS.md, so the two can never drift (the
+  // agent-context-size gate fails if it becomes a regular file). Never
+  // replace an existing CLAUDE.md, even with --force: it may hold content.
+  const claudeMd = join(root, "CLAUDE.md");
+  if (wanted.has("recommended") && existsSync(join(root, "AGENTS.md"))) {
+    let present = false;
+    try {
+      lstatSync(claudeMd);
+      present = true;
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
+    }
+    if (present) {
+      actions.push({ dest: "CLAUDE.md", action: "skipped (exists)", tier: "recommended" });
+    } else {
+      if (!dryRun) symlinkSync("AGENTS.md", claudeMd);
+      actions.push({ dest: "CLAUDE.md", action: "symlinked → AGENTS.md", tier: "recommended" });
+    }
   }
 
   if (!dryRun && manifestTouched) {

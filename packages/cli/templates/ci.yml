@@ -4,9 +4,9 @@
 # dependency), so `npm update @iv/gates` upgrades behavior without editing
 # this workflow. Add your project's own jobs (test, build, e2e) alongside it.
 #
-# The gates here are the dependency-free ones that run anywhere. `changelog`,
-# `coverage-exclude`, and `routes` are opt-in per project — uncomment the
-# ones you've configured in iv.config.
+# Tiers are defined in @iv/gates and tuned in iv.config (`tiers`, `commands`).
+# CI is optional: the git pre-push hook and the Claude push hook run the same
+# fast tier locally and fail closed.
 
 name: IV gates
 
@@ -31,18 +31,16 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - name: doc-paths
-        run: npx iv-gate doc-paths
-      - name: prompt-injection
-        run: npx iv-gate prompt-injection
-      - name: banned-patterns
-        run: npx iv-gate banned-patterns
-      # - name: changelog
-      #   run: npx iv-gate changelog
-      # - name: routes
-      #   run: npx iv-gate routes
-      # - name: coverage-exclude
-      #   run: npx iv-gate coverage-exclude
+      - run: npm ci --ignore-scripts
+      # The per-push tier (agent-context-size, doc-paths, prompt-injection,
+      # banned-patterns, spelling, lockfile, changesets, permissions-sync).
+      - name: iv-gate run fast
+        run: npx iv-gate run fast --no-cache
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+      # The ready-for-review tier adds the diff ratchets and your test command
+      # (iv.config `commands.heavy`, default `npm test`). Enable once tests exist.
+      # - name: iv-gate run heavy
+      #   run: npx iv-gate run heavy --no-cache
       #   env:
       #     BASE_REF: origin/${{ github.base_ref || 'main' }}
