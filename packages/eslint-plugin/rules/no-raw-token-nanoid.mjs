@@ -107,6 +107,8 @@ const TRANSPARENT = new Set([
   "TSTypeAssertion",
   "TSNonNullExpression",
   "AwaitExpression",
+  // `nanoid?.()` wraps the call in a ChainExpression.
+  "ChainExpression",
 ]);
 
 /** Climb from `node` through every transparent wrapper around it. */

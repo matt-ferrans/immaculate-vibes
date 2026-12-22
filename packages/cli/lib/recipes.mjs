@@ -16,7 +16,12 @@ export const RECIPES = {
   "pdf-gate": {
     summary: "Docker-based PDF/render e2e gate (build the real image, boot it, assert output).",
     files: [
-      { template: "pdf-gate/pdf-e2e.sh", dest: "scripts/iv/pdf-e2e.sh", comment: "hash" },
+      {
+        template: "pdf-gate/pdf-e2e.sh",
+        dest: "scripts/iv/pdf-e2e.sh",
+        comment: "hash",
+        mode: 0o755,
+      },
       {
         template: "pdf-gate/workflow.yml",
         dest: ".github/workflows/iv-pdf-e2e.yml",

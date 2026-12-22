@@ -38,9 +38,15 @@ function switchReason(call, dir) {
     return call.args.some((a) => a === "-h" || a === "--help") ? null : "git switch changes branches";
   }
   if (call.sub !== "checkout") return null;
-  if (call.args.includes("--")) return null;
-  if (call.args.some((a) => /^-(b|B)$|^--orphan$|^--detach$/.test(a))) return "it creates or detaches a branch";
-  const positional = call.args.filter((a) => !a.startsWith("-"));
+  // `git checkout [<tree-ish>] -- <path>...` restores files. A bare trailing
+  // `--` with no paths after it does not: `git checkout topic --` switches.
+  const sep = call.args.indexOf("--");
+  if (sep !== -1 && sep < call.args.length - 1) return null;
+  const args = sep === -1 ? call.args : call.args.slice(0, sep);
+  if (args.some((a) => /^-(b|B)$|^--orphan$|^--detach$/.test(a))) return "it creates or detaches a branch";
+  // `git checkout -` and `@{-N}` switch to a previously checked-out branch.
+  if (args.some((a) => a === "-" || /^@\{-\d+\}$/.test(a))) return "it switches to the previous branch";
+  const positional = args.filter((a) => !a.startsWith("-"));
   // `git checkout <tree-ish> <path>...` restores files.
   if (positional.length !== 1) return null;
   return namesRef(positional[0], dir) ? `"${positional[0]}" is a branch or commit` : null;

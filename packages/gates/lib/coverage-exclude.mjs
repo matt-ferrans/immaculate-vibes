@@ -76,7 +76,9 @@ export function runCoverageExclude({ root, config = {} }) {
   }
   const head = readFileSync(headFull, "utf8");
 
-  const base = git(["show", `${baseRef}:${configPath}`], root);
+  // `./path` resolves against the project root, not the repo top level, so a
+  // project in a monorepo subdirectory is checked too.
+  const base = git(["show", `${baseRef}:./${configPath}`], root);
   if (base === null) {
     // Base ref not reachable (common in shallow local clones). Skip rather
     // than fail — CI fetches the base; this gate is a diff gate, not a

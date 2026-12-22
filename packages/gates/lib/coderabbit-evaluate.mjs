@@ -15,6 +15,12 @@
 //      by the same Claude session (identified by a commit-message session
 //      trailer) that wrote the reviewed code.
 
+/** True for CodeRabbit or any other bot / GitHub App account. */
+function isBot(user) {
+  const login = (user?.login ?? "").toLowerCase();
+  return isCoderabbit(login) || user?.type === "Bot" || login.endsWith("[bot]");
+}
+
 export const SESSION_TRAILER = /https:\/\/claude\.ai\/code\/(session_[A-Za-z0-9]+)/g;
 export const SKIP_MARKER = "[skip coderabbit-gate]";
 const CODERABBIT_LOGIN = "coderabbitai";
@@ -82,7 +88,8 @@ export function evaluate({ title, inlineComments, reviews, issueComments, thread
     if (thread?.isResolved) continue;
     if (thread?.isOutdated) continue; // diff moved on; treat as satisfied
     const replies = repliesByParent.get(c.id) ?? [];
-    if (replies.find((r) => !isCoderabbit(r.user?.login))) continue;
+    // Only a human reply addresses a finding; another bot's reply does not.
+    if (replies.find((r) => !isBot(r.user))) continue;
     unresolved.push({ path: c.path, line: c.line ?? c.original_line, url: c.html_url });
   }
 

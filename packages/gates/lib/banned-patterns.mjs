@@ -25,14 +25,16 @@ export const BANNED_PATTERNS_DEFAULTS = {
   sourceGlobs: ["src"],
 };
 
+// Matched against the whole comment-stripped file, so a catch block split
+// across lines is caught too. The error binding is optional (`catch {}`).
 const CODE_PATTERNS = [
   {
-    regex: /catch\s*\([^)]*\)\s*\{\s*\}/,
+    regex: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}/g,
     detail: "empty catch block swallows errors",
     weight: 4,
   },
   {
-    regex: /catch\s*\([^)]*\)\s*\{\s*return\s*(\[\]|null|undefined|""|''|\{\})\s*;?\s*\}/,
+    regex: /\bcatch\s*(?:\([^)]*\))?\s*\{\s*return\s*(\[\]|null|undefined|""|''|\{\})\s*;?\s*\}/g,
     detail: "catch returns empty value, silently dropping the error",
     weight: 4,
   },
@@ -107,7 +109,21 @@ export function runBannedPatterns({ root, config = {} }) {
       console.warn(`[banned-patterns] failed to read ${rel}; skipping:`, err);
       continue;
     }
-    content.split("\n").forEach((line, idx) => {
+    const lines = content.split("\n");
+    // Comment lines blank out (keeping line numbers) before the catch scan.
+    const code = lines
+      .map((line) => (isCommentLine(line.trimStart()) ? "" : stripLineComment(line)))
+      .join("\n");
+    const flagged = new Set();
+    for (const p of CODE_PATTERNS) {
+      for (const m of code.matchAll(p.regex)) {
+        const line = code.slice(0, m.index).split("\n").length;
+        if (flagged.has(line)) continue;
+        flagged.add(line);
+        findings.push({ file: rel, line, detail: p.detail, weight: p.weight });
+      }
+    }
+    lines.forEach((line, idx) => {
       const push = (detail, weight) =>
         findings.push({ file: rel, line: idx + 1, detail, weight });
 
@@ -122,12 +138,7 @@ export function runBannedPatterns({ root, config = {} }) {
       if (isCommentLine(line.trimStart())) return;
       const code = stripLineComment(line);
 
-      for (const p of CODE_PATTERNS) {
-        if (p.regex.test(code)) {
-          push(p.detail, p.weight);
-          return;
-        }
-      }
+      if (flagged.has(idx + 1)) return;
 
       if (NAME_CONTEXT_RE.test(code) && SENTINEL_VALUE_RE.test(code)) {
         push("sentinel placeholder string — house rules forbid these for required fields", 2);

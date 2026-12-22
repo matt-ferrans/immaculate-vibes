@@ -16,7 +16,7 @@
 //     disk through writeFile / the manifest.
 
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -158,20 +158,43 @@ function readTemplate(name) {
  */
 export function stampedContent(entry, version) {
   const body = readTemplate(entry.template);
-  const marker = markerLine(entry.comment, version);
+  return applyMarker(body, markerLine(entry.comment, version));
+}
+
+/**
+ * Insert a marker line into a file body. YAML frontmatter (Claude Code
+ * commands and agents) and a shebang must stay on line 1, so the marker goes
+ * after them. Shared by `init`, `sync` and `add`.
+ *
+ * @param {string} body
+ * @param {string|null} marker - null for files that cannot carry one (JSON).
+ * @returns {string}
+ */
+export function applyMarker(body, marker) {
   if (marker === null) return body;
-  // YAML frontmatter (Claude Code commands and agents) must stay on line 1,
-  // so the marker goes directly after the closing `---`.
   const frontmatter = body.match(/^---\n[\s\S]*?\n---\n/);
   if (frontmatter) {
     return `${frontmatter[0]}${marker}\n${body.slice(frontmatter[0].length)}`;
   }
-  // A shebang must stay on line 1 too.
   if (body.startsWith("#!")) {
     const nl = body.indexOf("\n");
     return `${body.slice(0, nl + 1)}${marker}\n${body.slice(nl + 1)}`;
   }
   return `${marker}\n${body}`;
+}
+
+/**
+ * Write a managed file. `writeFileSync`'s mode applies only on create, so an
+ * explicit chmod restores an executable bit lost on an existing file.
+ *
+ * @param {string} path
+ * @param {string} content
+ * @param {number} [mode]
+ */
+export function writeManaged(path, content, mode) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, content);
+  if (mode) chmodSync(path, mode);
 }
 
 function loadManifest(root) {
@@ -222,8 +245,7 @@ export function init({ root, version, force = false, dryRun = false, tiers }) {
 
     const content = stampedContent(entry, version);
     if (!dryRun) {
-      mkdirSync(dirname(destPath), { recursive: true });
-      writeFileSync(destPath, content, entry.mode ? { mode: entry.mode } : undefined);
+      writeManaged(destPath, content, entry.mode);
       manifest.files[entry.dest] = { tier: entry.tier, sha256: sha256(content), version };
       manifestTouched = true;
     }
@@ -238,7 +260,11 @@ export function init({ root, version, force = false, dryRun = false, tiers }) {
   // agent-context-size gate fails if it becomes a regular file). Never
   // replace an existing CLAUDE.md, even with --force: it may hold content.
   const claudeMd = join(root, "CLAUDE.md");
-  if (wanted.has("recommended") && existsSync(join(root, "AGENTS.md"))) {
+  // In a dry run AGENTS.md is only planned, so count a planned write too.
+  const agentsMd =
+    existsSync(join(root, "AGENTS.md")) ||
+    actions.some((a) => a.dest === "AGENTS.md" && (a.action === "created" || a.action === "overwritten"));
+  if (wanted.has("recommended") && agentsMd) {
     let present = false;
     try {
       lstatSync(claudeMd);

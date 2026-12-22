@@ -308,12 +308,16 @@ const OPAQUE_CODE = [
 
 /** True when a git push is a routine feature-branch push (deny rules catch the rest). */
 function isRoutinePush(args) {
-  if (args.some((a) => /^(--force|-f|--force-with-lease|--mirror|--delete|-d|--tags|--prune|--no-verify|--all)(=|$)/.test(a))) {
+  if (args.some((a) => /^--(force|force-with-lease|force-if-includes|mirror|delete|tags|prune|no-verify|all)(=|$)/.test(a))) {
     return false;
   }
+  // Short flags may be clustered (`-fu`): any cluster holding f (force) or
+  // d (delete) is not routine.
+  if (args.some((a) => /^-[A-Za-z]+$/.test(a) && /[fd]/.test(a.slice(1)))) return false;
   const refs = args.filter((a) => !a.startsWith("-")).slice(1);
   return refs.every((r) => {
-    if (r.startsWith("+")) return false;
+    // `+src:dst` forces; `:dst` (empty source) deletes the remote branch.
+    if (r.startsWith("+") || r.startsWith(":")) return false;
     const dest = r.includes(":") ? r.slice(r.lastIndexOf(":") + 1) : r;
     const branch = dest.replace(/^refs\/heads\//, "");
     return !PROTECTED_BRANCHES.has(branch) && !dest.startsWith("refs/tags/");
@@ -337,7 +341,12 @@ function isRoutineSegment(segment, allow) {
       const call = gitCall(segment);
       if (call === null || call.configs.length > 0 || !ROUTINE_GIT.has(call.sub)) return false;
       if (call.sub === "push") return isRoutinePush(call.args);
-      if (call.sub === "branch") return !call.args.some((x) => /^(-d|-D|--delete)$/.test(x));
+      if (call.sub === "branch") {
+        // Deleting or force-moving a branch is not routine, clustered (`-Df`) or not.
+        return !call.args.some(
+          (x) => /^--(delete|force)$/.test(x) || (/^-[A-Za-z]+$/.test(x) && /[dDfM]/.test(x.slice(1))),
+        );
+      }
       if (call.sub === "reset") return !call.args.some((x) => /^--(hard|merge|keep)$/.test(x));
       // Listing tags only; creating one is a release step.
       if (call.sub === "tag") return call.args.length === 0 || call.args.some((x) => x === "-l" || x === "--list");

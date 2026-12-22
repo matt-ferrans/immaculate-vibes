@@ -81,3 +81,12 @@ All options are optional; `ivConfig()` with no argument uses the defaults.
 
 `no-uncast-bigint-sql` reads the `sql<number>` type argument, so it reports
 only when the consumer parses with a TypeScript parser (typescript-eslint).
+
+## jsx-a11y
+
+`eslint-plugin-jsx-a11y` is an optional peer. When it is installed, `ivConfig()`
+registers it and raises its WCAG 2.1 AA subset to error on `.jsx`/`.tsx`. Pass
+`jsxA11y: "preset"` when another preset (such as `eslint-config-next`) already
+registers the plugin, a plugin object to use a specific copy, or `false` for a
+project without JSX. If it is missing and not set, `ivConfig()` warns and
+leaves those rules off.

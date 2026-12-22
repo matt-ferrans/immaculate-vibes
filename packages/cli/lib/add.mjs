@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { IV_MARKER, MANIFEST_PATH, sha256 } from "./init.mjs";
+import { IV_MARKER, MANIFEST_PATH, applyMarker, sha256, writeManaged } from "./init.mjs";
 import { RECIPES } from "./recipes.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -31,8 +31,30 @@ function markerLine(comment, version) {
 
 function stampRecipeFile(file, version) {
   const body = readFileSync(join(RECIPES_DIR, file.template), "utf8");
-  const marker = markerLine(file.comment, version);
-  return marker === null ? body : `${marker}\n${body}`;
+  return applyMarker(body, markerLine(file.comment, version));
+}
+
+/**
+ * Managed-file entries for every recipe file a manifest records, so
+ * `doctor` and `sync` cover recipe files the same way as init's templates.
+ *
+ * @param {{ files?: object }} manifest
+ * @returns {Array<{ dest: string, tier: string, mode?: number, render: (version: string) => string }>}
+ */
+export function recipeEntries(manifest) {
+  const entries = [];
+  for (const [name, def] of Object.entries(RECIPES)) {
+    for (const file of def.files) {
+      if (manifest?.files?.[file.dest]?.tier !== `recipe:${name}`) continue;
+      entries.push({
+        dest: file.dest,
+        tier: `recipe:${name}`,
+        mode: file.mode,
+        render: (version) => stampRecipeFile(file, version),
+      });
+    }
+  }
+  return entries;
 }
 
 function loadManifest(root) {
@@ -77,8 +99,7 @@ export function add({ root, recipe, version, force = false, dryRun = false }) {
 
     const content = stampRecipeFile(file, version);
     if (!dryRun) {
-      mkdirSync(dirname(destPath), { recursive: true });
-      writeFileSync(destPath, content);
+      writeManaged(destPath, content, file.mode);
       manifest.files[file.dest] = {
         tier: `recipe:${recipe}`,
         sha256: sha256(content),

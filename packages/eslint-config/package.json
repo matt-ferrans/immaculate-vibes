@@ -18,7 +18,13 @@
     "eslint-config-prettier": "*",
     "eslint-plugin-no-only-tests": "*",
     "eslint-plugin-security": "*",
-    "eslint-plugin-sonarjs": "*"
+    "eslint-plugin-sonarjs": "*",
+    "eslint-plugin-jsx-a11y": "*"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "peerDependenciesMeta": {
+    "eslint-plugin-jsx-a11y": {
+      "optional": true
+    }
+  }
 }

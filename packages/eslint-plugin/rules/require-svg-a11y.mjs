@@ -14,6 +14,15 @@
 //
 // Options: none.
 
+/** True for `""`, `{""}` and an empty template literal: values that name nothing. */
+function isEmptyValue(value) {
+  if (value?.type === "Literal") return String(value.value).trim() === "";
+  if (value?.type !== "JSXExpressionContainer") return false;
+  const e = value.expression;
+  if (e.type === "Literal") return String(e.value).trim() === "";
+  return e.type === "TemplateLiteral" && e.expressions.length === 0 && e.quasis[0].value.cooked.trim() === "";
+}
+
 /**
  * True when the element has an attribute of this name whose value is not an
  * empty string: `aria-label=""` names nothing.
@@ -23,7 +32,7 @@ function hasAttr(attrs, name) {
     (a) =>
       a.type === "JSXAttribute" &&
       a.name.name === name &&
-      !(a.value?.type === "Literal" && String(a.value.value).trim() === ""),
+      !isEmptyValue(a.value),
   );
 }
 

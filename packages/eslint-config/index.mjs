@@ -43,6 +43,16 @@ import noOnlyTests from "eslint-plugin-no-only-tests";
 import prettierConfig from "eslint-config-prettier";
 import ivPlugin from "@iv/eslint-plugin";
 
+// jsx-a11y is an optional peer: a JSX project installs it, a backend-only
+// project need not. Loaded once here so ivConfig() stays synchronous.
+let installedJsxA11y = null;
+try {
+  installedJsxA11y = (await import("eslint-plugin-jsx-a11y")).default;
+} catch (err) {
+  if (err?.code !== "ERR_MODULE_NOT_FOUND") throw err;
+  // Not installed: ivConfig() decides below whether that matters.
+}
+
 /** Rules applied to unit-test files (`unitTests`). */
 const UNIT_TEST_RULES = [
   "no-mock-only-assertions",
@@ -138,11 +148,21 @@ export function ivConfig(options = {}) {
     throw new Error(`ivConfig: unknown rule(s) in ruleOptions: ${unknownRules.join(", ")}`);
   }
 
+  // `jsxA11y`: the plugin object to register; `"preset"` when another preset
+  // (e.g. eslint-config-next) already registers it; `false` for no JSX.
+  const jsxA11y = o.jsxA11y === undefined ? installedJsxA11y : o.jsxA11y;
+  if (jsxA11y === null) {
+    console.warn(
+      "ivConfig: eslint-plugin-jsx-a11y is not installed, so the WCAG rules for JSX are off. " +
+        'Install it, pass jsxA11y: "preset" if another preset registers it, or jsxA11y: false for a project without JSX.',
+    );
+  }
+
   return [
-    // jsx-a11y is assumed to come from the consumer's framework preset
-    // (e.g. eslint-config-next). Tighten the WCAG 2.1 AA subset to error.
-    {
+    // Tighten the WCAG 2.1 AA subset of jsx-a11y to error.
+    ...(jsxA11y ? [{
       files: ["**/*.{jsx,tsx}"],
+      ...(typeof jsxA11y === "object" ? { plugins: { "jsx-a11y": jsxA11y } } : {}),
       rules: {
         "jsx-a11y/alt-text": "error",
         "jsx-a11y/aria-props": "error",
@@ -153,7 +173,7 @@ export function ivConfig(options = {}) {
         "jsx-a11y/label-has-associated-control": "error",
         "jsx-a11y/no-autofocus": "error",
       },
-    },
+    }] : []),
 
     // Security static analysis
     {
