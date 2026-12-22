@@ -1,7 +1,7 @@
 # @iv/eslint-config
 
-The framework-agnostic slice of Anser-Portal's flat ESLint config, as a
-composable factory. **Incubating.**
+A framework-agnostic guardrail ESLint flat config, as a
+composable factory. **Pre-1.0.**
 
 ```js
 // consuming eslint.config.mjs
@@ -38,4 +38,4 @@ export default defineConfig([
 `ivConfig(options)` accepts glob overrides (`src`, `tests`, `unitTests`,
 `actionTests`, `e2e`, `e2eDir`) and a `complexity` object
 (`cognitive`, `cyclomatic`, `maxLines`, `maxLinesPerFunction`, `maxParams`,
-`maxDepth`, `maxNestedCallbacks`). Defaults mirror Anser-Portal.
+`maxDepth`, `maxNestedCallbacks`).

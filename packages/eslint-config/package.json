@@ -2,7 +2,7 @@
   "name": "@iv/eslint-config",
   "version": "0.0.0",
   "private": true,
-  "description": "Immaculate Vibes shareable flat ESLint config (incubating; extracted from Anser-Portal).",
+  "description": "Immaculate Vibes shareable flat ESLint config: a11y, security, complexity caps and the @iv/eslint-plugin rules.",
   "type": "module",
   "exports": {
     ".": "./index.mjs"

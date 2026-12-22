@@ -1,7 +1,7 @@
 // Immaculate Vibes configuration.
 //
 // Every IV gate reads its slice of this file; anything you omit falls back
-// to the gate's built-in default (which mirrors Anser-Portal's values). So
+// to the gate's built-in default. So
 // this generated file is intentionally minimal — uncomment and adjust only
 // what your project needs to differ.
 

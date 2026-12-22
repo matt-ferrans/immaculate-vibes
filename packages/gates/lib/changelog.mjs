@@ -6,9 +6,7 @@
 // read. `check` mode fails if the committed mirror is stale; `sync` mode
 // rewrites it.
 //
-// Lifted from Anser-Portal's scripts/sync-changelog.ts. Parsing/rendering
-// logic is unchanged; the source path, output path, and category list are
-// config (defaulting to Anser's values).
+// The source path, output path, and category list are config.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";

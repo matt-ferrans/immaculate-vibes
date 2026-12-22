@@ -5,10 +5,8 @@
 // Inputs: the shapes of the GitHub REST/GraphQL responses we care about.
 // Output: a Verdict the CLI renders into stdout + an exit code.
 //
-// Lifted verbatim (logic-wise) from Anser-Portal's
-// scripts/dev/coderabbit-gate-evaluate.ts. The GitHub-fetching wrapper
-// (coderabbit-gate.ts) that calls `gh api` and feeds this evaluator is a
-// later slice — it's the non-portable, network-bound half.
+// The GitHub-fetching wrapper that calls `gh api` and feeds this evaluator
+// is a later slice — it's the non-portable, network-bound half.
 //
 // The gate enforces two things:
 //   1. Every actionable CodeRabbit inline comment is resolved-as-thread

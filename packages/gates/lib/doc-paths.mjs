@@ -5,10 +5,9 @@
 // "doc references a file we deleted six months ago" failure mode that
 // quietly poisons the context window of every agent reading the file.
 //
-// Lifted from Anser-Portal's scripts/dev/check-doc-paths.ts. The logic is
-// unchanged; the four project-specific lists (targets, allowlist, known
-// prefixes, root files) are now config, defaulting to Anser's values so
-// the behavior is identical out of the box.
+// The four project-specific lists (targets, allowlist, known prefixes,
+// root files) are config, with defaults that suit a typical TypeScript
+// web app so the gate works out of the box.
 //
 // Heuristic: a backtick-quoted token containing `/` or matching a known
 // root-level file is a path candidate. URLs, npm scripts (`db:migrate`),
@@ -19,9 +18,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
- * Default configuration — mirrors Anser-Portal's check-doc-paths.ts so a
- * consumer that provides no `docPaths` config gets identical behavior.
- * Override any field via `iv.config`'s `docPaths` key.
+ * Default configuration for a typical TypeScript web app. Override any
+ * field via `iv.config`'s `docPaths` key.
  */
 export const DOC_PATHS_DEFAULTS = {
   // Files we mine for path references.

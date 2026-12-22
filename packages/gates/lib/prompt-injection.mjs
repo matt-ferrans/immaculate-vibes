@@ -10,9 +10,8 @@
 // enforcement layer for the subset we can statically observe: anything
 // that lands in `git`.
 //
-// Lifted from Anser-Portal's scripts/dev/check-prompt-injection.ts. Logic
-// unchanged; the pattern list and exclusions are config, defaulting to
-// Anser's values.
+// The pattern list and exclusions are config; the defaults below suit a
+// typical repository.
 //
 // It is a tripwire for the obvious case, not a content filter — false
 // positives are pure friction and a determined attacker can vary wording.
@@ -23,8 +22,8 @@ import { resolve } from "node:path";
 
 /**
  * Patterns we treat as prompt-injection markers — each a case-insensitive
- * regex with no legitimate reason to exist in committed source. Default
- * set mirrors Anser-Portal; override/extend via `promptInjection.patterns`
+ * regex with no legitimate reason to exist in committed source. Override or
+ * extend via `promptInjection.patterns`
  * (each entry `{ name, source, flags }`, since regexes aren't JSON-able).
  */
 export const PROMPT_INJECTION_DEFAULT_PATTERNS = [

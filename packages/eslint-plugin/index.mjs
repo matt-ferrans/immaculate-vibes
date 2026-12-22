@@ -1,6 +1,6 @@
 // @iv/eslint-plugin — project-local test-quality rules.
 //
-// Lifted from Anser-Portal's eslint-rules/ (plugin name "anser-test").
+// Each rule encodes an antipattern that AI-written code and tests fall into.
 // Each rule encodes a test antipattern the source project was actively
 // bitten by; see docs/testing-obligations.md for the full rationale and
 // the migration notes for grandfathered offenders.

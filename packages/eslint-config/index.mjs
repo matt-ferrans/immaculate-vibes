@@ -1,5 +1,5 @@
-// @iv/eslint-config — the framework-agnostic slice of Anser-Portal's
-// flat ESLint config, as a composable factory.
+// @iv/eslint-config — a framework-agnostic guardrail ESLint flat config,
+// as a composable factory.
 //
 // What this DOES include (the reusable guardrails):
 //   - jsx-a11y promotions to "error" for WCAG 2.1 AA (JSX/TSX scoped)
@@ -24,7 +24,7 @@
 //     globalIgnores([...]),                // app's ignores
 //   ];
 //
-// Thresholds mirror Anser-Portal's values and are overridable per option.
+// Every threshold is overridable per option.
 
 import security from "eslint-plugin-security";
 import sonarjs from "eslint-plugin-sonarjs";

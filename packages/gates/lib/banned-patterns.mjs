@@ -1,12 +1,9 @@
 // IV gate: banned-patterns.
 //
-// Surfaces the "silent compromise" anti-patterns the Anser-Portal house
-// rules forbid — the ones that don't show up in eslint or jscpd. This is
-// the pure, dependency-free core of Anser's smell system (the rest of
-// which shells out to jscpd/knip/eslint and lands in a later phase).
-//
-// Lifted from Anser-Portal's scripts/dev/smell/banned-patterns.ts. The
-// detection logic is unchanged; the source globs are config.
+// Surfaces the "silent compromise" anti-patterns the house rules forbid —
+// the ones that don't show up in eslint or jscpd. This is the pure,
+// dependency-free core of the smell system (the rest of which shells out
+// to jscpd/knip/eslint). The source globs are config.
 //
 // Categories matched:
 //   1. Empty catch blocks (code only)
@@ -63,12 +60,9 @@ function stripLineComment(line) {
 function listSourceFiles(root, sourceGlobs) {
   // `:(glob)` pathspec magic so `**` matches zero-or-more directories —
   // i.e. files directly under a source root (src/foo.ts) are included, not
-  // just nested ones (src/lib/foo.ts). Anser's original scanner used a
-  // bare `src/**/*.ts` glob, which silently skips top-level files; that
-  // worked only because Anser keeps no .ts at src/ root. A reusable gate
-  // must not have that blind spot, so this is a deliberate, strictly-more
-  // -inclusive deviation from the verbatim lift. Result on Anser is
-  // unchanged (still 0 findings).
+  // just nested ones (src/lib/foo.ts). A bare `src/**/*.ts` glob silently
+  // skips top-level files, and a reusable gate must not have that blind
+  // spot.
   const args = [
     "ls-files",
     ...sourceGlobs.flatMap((g) => [`:(glob)${g}/**/*.ts`, `:(glob)${g}/**/*.tsx`]),

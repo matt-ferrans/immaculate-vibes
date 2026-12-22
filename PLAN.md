@@ -1,6 +1,6 @@
 # Immaculate Vibes (IV)
 
-A framework for spinning up a new app with the full Anser-Portal guardrail
+A framework for spinning up a new app with a full AI-agent guardrail
 stack — CI gates, git hooks, lint/static-analysis, the smell ratchet, the
 agent-config layer, the docs contracts — plus a setup wizard that walks a
 human (or an agent) through provisioning every external service and locks in
@@ -10,7 +10,7 @@ the variables needed to take the project the rest of the way.
 
 ## 1. Philosophy
 
-- **Opinionated defaults, escape hatches everywhere.** IV ships Anser-Portal's
+- **Opinionated defaults, escape hatches everywhere.** IV ships a
   hard-fail posture out of the box, but every threshold/pattern is overridable
   via one config file.
 - **Maximize the library, minimize the files.** Logic lives in versioned
@@ -53,7 +53,7 @@ You can't `import` those. So **IV is four things working together**:
 immaculate-vibes/                      (pnpm workspaces)
 ├── packages/
 │   ├── eslint-config/    @iv/eslint-config     flat config: a11y + security + sonarjs + complexity caps
-│   ├── eslint-plugin/    @iv/eslint-plugin     the anser-test rules, renamed iv/*
+│   ├── eslint-plugin/    @iv/eslint-plugin     test-quality, docs, security and a11y rules (iv/*)
 │   ├── prettier-config/  @iv/prettier-config
 │   ├── commitlint-config/@iv/commitlint-config
 │   ├── tsconfig/         @iv/tsconfig          strict base tsconfigs
@@ -73,12 +73,12 @@ immaculate-vibes/                      (pnpm workspaces)
 └── iv.config.{ts,json}                          consumer's knobs (see §7)
 ```
 
-## 4. Guardrail → delivery mechanism (from the Anser-Portal inventory)
+## 4. Guardrail → delivery mechanism
 
 | Guardrail | Delivery | Notes |
 |---|---|---|
 | ESLint a11y/security/sonarjs + complexity caps | **Library** `@iv/eslint-config` | consumer's `eslint.config.mjs` = 3-line re-export |
-| `anser-test/*` custom rules (no-session-mock-in-actions, no-mock-only-assertions, no-nav-only-e2e) | **Library** `@iv/eslint-plugin` (→ `iv/*`) | the genuinely reusable IP |
+| `iv/*` custom rules (no-session-mock-in-actions, no-mock-only-assertions, no-nav-only-e2e) | **Library** `@iv/eslint-plugin` (→ `iv/*`) | the genuinely reusable IP |
 | Prettier / commitlint / tsconfig | **Library** configs | one-line re-exports |
 | smell report + check + baseline | **Library** `iv-gate smell` | baseline JSON stays in consumer repo |
 | prompt-injection scan | **Library** `iv-gate prompt-injection` | pattern list overridable via config |
@@ -140,14 +140,14 @@ export default defineIV({
 - Scaffolded shims carry a version header; `npx immaculate-vibes sync` re-emits
   them and **shows a diff** for anything you've locally modified (asks before
   clobbering).
-- `npx immaculate-vibes doctor` = Anser's `npm run doctor`: checks versions,
+- `npx immaculate-vibes doctor` = checks versions,
   hooks installed, config drift, which tier files are missing or stale.
 
 ---
 
 ## 9. Setup wizard — design
 
-### 9.1 The real service & variable surface (from Anser-Portal)
+### 9.1 The service & variable surface of a typical web app
 
 | Service | Provides | Key variables |
 |---|---|---|
@@ -240,7 +240,7 @@ manifest is the contract between them.
   local-only.
 - Any outward action — creating cloud resources, writing remote vars, opening a
   browser, installing an app — confirms first; in `--agent` mode defaults to
-  plan-only until explicitly approved. (Same principle as Anser's push-scope /
+  plan-only until explicitly approved. (Same principle as the agent push-scope /
   destructive-script guardrails, extended to provisioning.)
 - Generated secrets use a CSPRNG; `JWT_SECRET` ≥ 32 bytes to satisfy the app's
   own check.
@@ -249,12 +249,12 @@ manifest is the contract between them.
 
 ## 10. Phased build roadmap
 
-0. **Extract the pure library.** Lift `@iv/eslint-config` + `@iv/eslint-plugin`
-   (the `anser-test` rules) + prettier/commitlint/tsconfig out of Anser-Portal
-   verbatim. Lowest risk; dogfood by pointing Anser-Portal at them.
-1. **Gates as bins.** Move smell/prompt-injection/coderabbit/changelog/
-   coverage/doc-paths scripts into `@iv/gates` behind a stable `iv-gate <name>`
-   CLI; parameterize Anser-specific bits via `iv.config`.
+0. **The pure library.** `@iv/eslint-config` + `@iv/eslint-plugin` +
+   prettier/commitlint/tsconfig. Lowest risk; dogfood by pointing a real app
+   at them.
+1. **Gates as bins.** smell/prompt-injection/coderabbit/changelog/
+   coverage/doc-paths checks in `@iv/gates` behind a stable `iv-gate <name>`
+   CLI; project-specific bits parameterized via `iv.config`.
 2. **Scaffolder.** `init` + the thin template set (shims + docs + `.claude/`).
 3. **Sync / doctor.** Drift detection + safe re-emit — unlocks fleet leverage.
 4. **Project-specific recipes.** PDF/Docker gate, Railway preview, route
@@ -272,7 +272,7 @@ manifest is the contract between them.
    scope like `@yourco/iv`?
 2. **Language scope:** JS/TS-only, or eventually wrap non-JS projects (the
    pre-commit/CI/agent layers are language-agnostic; lint/test layers aren't)?
-3. **Opinionation dial:** hard-fail defaults (like Anser) vs. warn-first for
+3. **Opinionation dial:** hard-fail defaults vs. warn-first for
    adoption in messier existing repos?
 4. **Distribution:** public npm scope, or private registry / GitHub Packages
    for company-internal use?

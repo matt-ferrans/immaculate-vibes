@@ -6,9 +6,8 @@
 // when a file is hard to test; requiring a tracked comment keeps the
 // reason in the diff for future reviewers.
 //
-// Lifted from Anser-Portal's scripts/dev/check-coverage-exclude-diff.ts.
-// Logic unchanged; the config path, base/head refs, and TODO pattern are
-// config (defaulting to Anser's values + env BASE_REF/HEAD_REF).
+// The config path, base/head refs, and TODO pattern are config (env
+// BASE_REF/HEAD_REF override the refs).
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";

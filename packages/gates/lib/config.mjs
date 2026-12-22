@@ -3,7 +3,7 @@
 // Finds the project root and loads `iv.config.{mjs,js,json}` if present.
 // Every gate reads its slice of this config (e.g. the `docPaths` block);
 // defaults live in each gate, so a project with no config file still runs
-// with Anser-Portal's baseline values.
+// with sensible baseline values.
 //
 // Resolution: walk up from `cwd` until we find an iv.config.* file or a
 // package.json (the project root). The directory containing whichever we

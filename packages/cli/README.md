@@ -1,6 +1,6 @@
 # immaculate-vibes (CLI)
 
-The Immaculate Vibes **scaffolder + maintainer**. **Incubating.**
+The Immaculate Vibes **scaffolder + maintainer**. **Pre-1.0.**
 
 ```bash
 immaculate-vibes init    [--dry-run] [--force] [--tier core,recommended]

@@ -2,7 +2,7 @@
   "name": "@iv/gates",
   "version": "0.0.0",
   "private": true,
-  "description": "Immaculate Vibes CI/quality gates, behind a single `iv-gate` CLI (incubating; extracted from Anser-Portal's scripts/dev).",
+  "description": "Immaculate Vibes quality gates behind a single `iv-gate` CLI.",
   "type": "module",
   "bin": {
     "iv-gate": "bin/iv-gate.mjs"
