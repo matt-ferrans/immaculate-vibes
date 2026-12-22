@@ -50,7 +50,7 @@ You can't `import` those. So **IV is four things working together**:
 ## 3. Repository layout (the IV monorepo)
 
 ```text
-immaculate-vibes/                      (pnpm workspaces)
+immaculate-vibes/                      (npm workspaces)
 ├── packages/
 │   ├── eslint-config/    @iv/eslint-config     flat config: a11y + security + sonarjs + complexity caps
 │   ├── eslint-plugin/    @iv/eslint-plugin     test-quality, docs, security and a11y rules (iv/*)
@@ -265,6 +265,21 @@ manifest is the contract between them.
    - 5c. Sentry + CodeRabbit providers
    - 5d. Email provider (OAuth / app-password flows)
    - 5e. `--agent` handoff manifest + `--verify` across all providers
+
+### Status
+
+| Phase | State |
+| --- | --- |
+| 0. Library | `@iv/eslint-config` and `@iv/eslint-plugin` (18 rules) shipped. Prettier, commitlint and tsconfig packages not started. |
+| 1. Gates | 16 gates plus the tier runner (`iv-gate run fast\|heavy\|full`), verdict cache and heavy pass record. The aggregate smell report (jscpd, knip) and the `gh`-fetching CodeRabbit wrapper are not started; the CodeRabbit evaluator is library-only. |
+| 1b. Agent hooks | `@iv/agent-hooks` (`iv-hook`): auto-approve, branch-switch block, staged formatting, push gate, ready gate, draft-PR and screenshot Stop gates, session start. |
+| 2. Scaffolder | `init` stamps config, git hooks, CI, settings and the permissions mirror, AGENTS.md (+ CLAUDE.md symlink), the docs bundle, review and coordination commands, the triage agent, and the helper scripts. |
+| 3. Sync / doctor | Shipped. |
+| 4. Recipes | `pdf-gate`, `railway-preview`, `route-manifest` shipped as stubs. |
+| 5. Setup wizard | Plan-only mode shipped (`setup` writes `.iv/handoff.{json,md}`); no apply mode. |
+
+The local agent review (`/review`) is the default review layer; CodeRabbit
+stays an optional provider.
 
 ## 11. Open decisions
 
