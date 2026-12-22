@@ -5,6 +5,16 @@
   "description": "Immaculate Vibes — an AI coding agent guardrail framework from FerransWare.",
   "type": "module",
   "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "node --test \"packages/*/test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "eslint": "^10.4.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-no-only-tests": "^3.4.0",
+    "eslint-plugin-security": "^4.0.0",
+    "eslint-plugin-sonarjs": "^4.0.3"
+  },
   "engines": { "node": ">=20" },
   "license": "MIT"
 }
